@@ -15,6 +15,30 @@ It only **orchestrates** the ProjectDiscovery OSS tools and manages state. The
 detection engine is Nuclei with the public template library plus any private
 templates you add. Nothing leaves your infrastructure.
 
+## Interpreting assessment results
+
+This diagram follows the review of an existing assessment. A change in scope or incomplete evidence can affect comparisons between runs. Keep those cases separate from confirmed remediation.
+
+```mermaid
+flowchart TD
+    A["Existing report and authorization record"] --> B{"Asset covered by the agreed scope?"}
+    B -->|No or uncertain| C["Stop and clarify ownership"]
+    B -->|Yes| D["Review the finding and supporting evidence"]
+    D --> E{"Enough context to classify it?"}
+    E -->|No| F["Keep open for human review"]
+    E -->|Yes| G{"Comparable earlier report?"}
+    G -->|No| H["Record a baseline and its limits"]
+    G -->|Yes| I["Compare current and prior observations"]
+    I --> J{"What changed?"}
+    J -->|New or recurring| K["Assign owner and record disposition"]
+    J -->|No longer observed| L["Confirm coverage before closing"]
+    H --> M["Prepare a scoped report"]
+    K --> M
+    L --> M
+```
+
+The decisions above describe analyst review. A missing observation alone does not establish that a fix worked.
+
 ## Install
 
 ```bash
