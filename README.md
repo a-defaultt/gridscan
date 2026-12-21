@@ -1,4 +1,4 @@
-# gridscan
+# ![gridscan — Assessment reporting](assets/oscilloscope.svg)
 
 Self-hosted attack-surface scanner. Point it at a scope you own — a domain, an
 IP, a CIDR, a URL, or a file of any of those — and it runs the same flow a
