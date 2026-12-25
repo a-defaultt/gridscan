@@ -2,25 +2,22 @@
 
 Working notes from a 2026-07-28 planning discussion on what's next after the initial
 build (scanner + management UI + review/triage workflow + non-destructive XSS/SQLi
-verification). Four buckets, in recommended priority order for a single-org,
-~3-domain deployment.
+verification). Four buckets, in recommended priority order for a small,
+single-organisation deployment.
 
 ## 1. Operational resilience (recommended first)
 
-- **No external monitoring of the scanner/VM itself.** If the host or the daily
-  timer silently dies, nothing alerts anyone. This already bit once: the VM became
-  fully unreachable due to a local Tailscale outage, with no signal until someone
-  happened to check. A simple external heartbeat / dead-man's-switch (e.g. the
+- **No built-in heartbeat.** If the host or the daily timer silently dies, gridscan
+  itself can't tell anyone. A simple external heartbeat / dead-man's-switch (e.g. the
   scanner pings a healthcheck URL on every successful run; alert if it doesn't fire
   within N hours) closes this cheaply.
-- **No DB backup/restore story.** `gridscan.db` is the entire finding history. One
-  corrupted file (crash mid-write, bad disk) loses everything with no way back.
+- **No bundled DB backup.** `gridscan.db` is the entire finding history, so one
+  corrupted file (crash mid-write, bad disk) can lose it.
   Needs a scheduled backup (even a simple `sqlite3 .backup` cron to another disk/
   off-box target) and a documented restore procedure.
-- **No deploy pipeline.** Every change so far has been manual `scp` + service
-  restart directly against the production VM. Works today; risky as change volume
-  grows. Worth at least a scripted deploy (not necessarily full CI/CD) so a deploy
-  can't be a stray typo away from breaking prod.
+- **No deploy script for updates.** Worth at least a scripted deploy (not
+  necessarily full CI/CD), so an update can't be a stray typo away from breaking a
+  running install.
 
 ## 2. Detection breadth
 
@@ -47,12 +44,12 @@ verification). Four buckets, in recommended priority order for a single-org,
 ## 4. Scale — explicitly not worth it right now
 
 Single-box, SQLite, one daily timer. The README already says this correctly:
-irrelevant at ~3-domain, one-org scale. Don't build multi-worker sharding or a
+irrelevant at one-org scale. Don't build multi-worker sharding or a
 bigger DB engine speculatively — revisit only if scope grows materially.
 
 ## Recommendation
 
 Start with **#1** — the heartbeat/dead-man's-switch and DB backup are each a few
-hours of work and directly prevent a failure mode already experienced firsthand.
+hours of work and directly prevent silent failures and data loss.
 Let #2 and #3 be driven by whatever actually turns out to be annoying in practice,
 rather than building any of it speculatively.
